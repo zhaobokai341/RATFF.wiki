@@ -77,9 +77,9 @@ Go back to the previous level and open `client.go`
 Find code similar to this:
 ```go
 const (
-HOST string = "127.0.0.1"
-PORT int = 8765
-INSECURESKIPVERIFY bool = true
+	HOST string = "127.0.0.1"
+	PORT int = 8765
+	INSECURESKIPVERIFY bool = true
 )
 ```
 The following is a description of these parameters:
@@ -108,65 +108,70 @@ Continue to find the following code:
 ```python
 # Server main loop
 async def server_loop():
-logging.info("Initializing server")
-logging.info(f"Certificate path: {SSL_CERT}, Key path: {SSL_KEY}")
+    logging.info("Initializing server")
+    logging.info(f"Certificate path: {SSL_CERT}, Key path: {SSL_KEY}")
+    
+    try:
+        ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ssl_context.load_cert_chain(SSL_CERT, SSL_KEY)
+        logging.info("SSL certificate loaded successfully")
+    except FileNotFoundError:
+        logging.error("Certificate file not found")
+        exit(1)
+    except Exception as e:
+        logging.error(f"SSL loading failed: {str(e)}")
+        exit(1)
 
-try:
-ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-ssl_context.load_cert_chain(SSL_CERT, SSL_KEY)
-logging.info("SSL certificate loaded successfully")
-except FileNotFoundError:
-logging.error("Certificate file not found")
-exit(1)
-except Exception as e:
-logging.error(f"SSL loading failed: {str(e)}")
-exit(1)
-
-logging.info(f"Starting server: {HOST}:{PORT}")
-try:
-async with websockets.serve(handle_client, HOST, PORT, ssl=ssl_context):
-logging.info("Server started successfully")
-try:
-quit_event = asyncio.Event()
-await quit_event.wait()
-except KeyboardInterrupt:
-logging.warning("Server interrupted by user")
-except Exception as e:
-logging.error(f"Server startup failed: {str(e)}")
-exit(1)
+    logging.info(f"Starting server: {HOST}:{PORT}")
+    try:
+        async with websockets.serve(handle_client, HOST, PORT, ssl=ssl_context):
+            logging.info("Server started successfully")
+            try:
+                quit_event = asyncio.Event()
+                await quit_event.wait()
+            except KeyboardInterrupt:
+                logging.warning("Server interrupted by user")
+    except Exception as e:
+        logging.error(f"Server startup failed: {str(e)}")
+        exit(1)
 ```
 Modify it to:
 ```python
 # Server main loop
 async def server_loop():
-logging.info("Initializing server")
-logging.info(f"Starting server: {HOST}:{PORT}")
-try:
-async with websockets.serve(handle_client, HOST, PORT):
-logging.info("Server started successfully")
-try:
-quit_event ```python
-quit_event = asyncio.Event()
-await quit_event.wait()
-except KeyboardInterrupt:
-logging.warning("Server interrupted by user")
-except Exception as e:
-logging.error(f"Server startup failed: {str(e)}")
-exit(1)
+    logging.info("Initializing server")
+    logging.info(f"Starting server: {HOST}:{PORT}")
+    try:
+        async with websockets.serve(handle_client, HOST, PORT):
+            logging.info("Server started successfully")
+            try:
+                quit_event = asyncio.Event()
+                await quit_event.wait()
+            except KeyboardInterrupt:
+                logging.warning("Server interrupted by user")
+    except Exception as e:
+        logging.error(f"Server startup failed: {str(e)}")
+        exit(1)
 ```
 ### client.go
 Go back to the previous level, open `client.go`, and find similar code:
 ```go
 import (
-"fmt"
-"github.com/gorilla/websocket"
-"github.com/shirou/gopsutil/v3/cpu"
-"github.com/shirou/gopsutil/v3/host"
-"strings"
-"crypto/tls"
-"time"
-"os"
-"os/exec"
+	"fmt"
+	"github.com/gorilla/websocket"
+
+	"github.com/shirou/gopsutil/v3/cpu"
+	"github.com/shirou/gopsutil/v3/disk"
+	"github.com/shirou/gopsutil/v3/host"
+	"github.com/shirou/gopsutil/v3/mem"
+	"github.com/shirou/gopsutil/v3/net"
+	"github.com/shirou/gopsutil/v3/process"
+
+	"strings"
+	"crypto/tls"
+	"time"
+	"os"
+	"os/exec"
 )
 ```
 Delete the line `"crypto/tls"`
@@ -174,9 +179,9 @@ Delete the line `"crypto/tls"`
 Continue to find similar code:
 ```go
 const (
-HOST string = "127.0.0.1"
-PORT int = 8765
-INSECURESKIPVERIFY bool = true
+	HOST string = "127.0.0.1"
+	PORT int = 8765
+	INSECURESKIPVERIFY bool = true
 )
 ```
 Delete the line `INSECURESKIPVERIFY bool = true`
@@ -184,36 +189,36 @@ Delete the line `INSECURESKIPVERIFY bool = true`
 Continue to find similar code:
 ```go
 tls_config := &tls.Config{
-InsecureSkipVerify: INSECURESKIPVERIFY,
+	InsecureSkipVerify: INSECURESKIPVERIFY,
 }
-
+	
 dialer := websocket.Dialer{
-TLSClientConfig: tls_config,
+	TLSClientConfig: tls_config,
 }
-
+	
 for {
-conn, _, err := dialer.Dial(
-fmt.Sprintf("wss://%s:%d", HOST, PORT),
-nil,
-)
-if err != nil {
-time.Sleep(10 * time.Second)
-continue
-}
+	conn, _, err := dialer.Dial(
+		fmt.Sprintf("wss://%s:%d", HOST, PORT),
+		nil,
+	)
+	if err != nil {
+		time.Sleep(10 * time.Second)
+		continue
+	}
 ```
 Change it to:
 ```go
 dialer := websocket.Dialer{}
+	
 for {
-conn, _, err := dialer.Dial(
-fmt.Sprintf("ws://%s:%d", HOST, PORT),
-nil,
-)
-if err != ```
-nil {
-time.Sleep(10 * time.Second)
-continue
-}
+	conn, _, err := dialer.Dial(
+		fmt.Sprintf("ws://%s:%d", HOST, PORT),
+		nil,
+	)
+	if err != nil {
+		time.Sleep(10 * time.Second)
+		continue
+	}
 ```
 
 At this point, you have configured all the project code. Let's move on to the next step!
