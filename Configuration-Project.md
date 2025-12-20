@@ -46,7 +46,6 @@ The following explains these parameters:
 | Parameter | Description |
 |---|---|
 | API_SITE | Configures the connected Quart server address. | Parameter | Description |
-|---|---|
 | Server Address (format `http/https://{HOST}:{PORT}`) |
 | API_PATH/API_PASSWORD | The security path and password required by the connected server |
 
