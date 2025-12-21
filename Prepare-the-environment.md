@@ -52,8 +52,7 @@ go get github.com/gorilla/websocket github.com/shirou/gopsutil/v3/cpu github.com
 ## Configuring Certificates
 To enable WSS secure communication, certificates need to be configured. If security is not a major concern and simplicity is preferred, consider using self-signed certificates.
 ```bash
-openssl req -newkey rsa:2048 -nodes -keyout key.pem -x509 -out cert.pem
-``` -days 99999 -subj "/CN=localhost"
+openssl req -newkey rsa:2048 -nodes -keyout key.pem -x509 -out cert.pem -days 99999 -subj "/CN=localhost"
 ```
 Alternatively, you can downgrade to the ws protocol (which doesn't require a certificate).
 
